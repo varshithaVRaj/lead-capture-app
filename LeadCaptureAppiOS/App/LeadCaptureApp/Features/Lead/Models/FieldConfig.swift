@@ -14,6 +14,11 @@ enum FieldSpan: Equatable, Sendable {
     case full   // takes the whole row
 }
 
+enum FieldKeyboard: Equatable, Sendable {
+    case standard
+    case phone
+}
+
 struct FieldConfig: Identifiable, Equatable, Sendable {
 
     let name: String
@@ -24,6 +29,7 @@ struct FieldConfig: Identifiable, Equatable, Sendable {
     let options: [String]
     let visibilityCondition: FieldVisibilityCondition?
     var span: FieldSpan = .half
+    var keyboard: FieldKeyboard = .standard
 
     var id: String {
         name

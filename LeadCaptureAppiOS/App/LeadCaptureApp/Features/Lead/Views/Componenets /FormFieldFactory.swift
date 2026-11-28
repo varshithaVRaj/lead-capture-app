@@ -19,7 +19,8 @@ enum FormFieldFactory {
         isChecked: Bool,
         error: String?,
         onTextChange: @escaping (String) -> Void,
-        onCheckboxChange: @escaping (Bool) -> Void
+        onCheckboxChange: @escaping (Bool) -> Void,
+        onFocusChange: @escaping (Bool) -> Void
     ) -> AnyView {
 
         let fieldView: AnyView
@@ -27,14 +28,16 @@ enum FormFieldFactory {
         switch field.type {
 
         case .text, .email:
+            let isEmail = field.type == .email
             fieldView = AnyView(
                 AppTextField(
                     title: field.label,
                     placeholder: field.placeholder,
-                    text: Binding(
-                        get: { value },
-                        set: { onTextChange($0) }
-                    )
+                    text: Binding(get: { value }, set: { onTextChange($0) }),
+                    keyboardType: keyboardType(for: field),
+                    autocapitalization: isEmail ? .never : .sentences,
+                    isAutocorrectionDisabled: isEmail,
+                    onFocusChange: onFocusChange
                 )
             )
 
@@ -44,10 +47,7 @@ enum FormFieldFactory {
                     title: field.label,
                     placeholder: field.placeholder,
                     options: field.options,
-                    selection: Binding(
-                        get: { value },
-                        set: { onTextChange($0) }
-                    )
+                    selection: Binding(get: { value }, set: { onTextChange($0) })
                 )
             )
 
@@ -56,11 +56,9 @@ enum FormFieldFactory {
                 AppTextEditor(
                     title: field.label,
                     placeholder: field.placeholder,
-                    text: Binding(
-                        get: { value },
-                        set: { onTextChange($0) }
-                    ),
-                    characterLimit: 200
+                    text: Binding(get: { value }, set: { onTextChange($0) }),
+                    characterLimit: maxLength(for: field) ?? 200,
+                    onFocusChange: onFocusChange
                 )
             )
 
@@ -68,10 +66,7 @@ enum FormFieldFactory {
             fieldView = AnyView(
                 AppCheckbox(
                     title: field.label,
-                    isChecked: Binding(
-                        get: { isChecked },
-                        set: { onCheckboxChange($0) }
-                    )
+                    isChecked: Binding(get: { isChecked }, set: { onCheckboxChange($0) })
                 )
             )
         }
@@ -87,5 +82,23 @@ enum FormFieldFactory {
                 }
             }
         )
+    }
+
+    // MARK: - Config → UI mapping
+
+    private static func keyboardType(for field: FieldConfig) -> UIKeyboardType {
+        if field.type == .email { return .emailAddress }
+        switch field.keyboard {
+        case .standard: return .default
+        case .phone: return .phonePad
+        }
+    }
+
+    /// Reads the limit from the config instead of hardcoding 200.
+    private static func maxLength(for field: FieldConfig) -> Int? {
+        for rule in field.validations {
+            if case .maxLength(let limit) = rule { return limit }
+        }
+        return nil
     }
 }

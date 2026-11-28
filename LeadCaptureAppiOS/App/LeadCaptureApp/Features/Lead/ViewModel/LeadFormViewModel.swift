@@ -13,25 +13,13 @@ import Combine
 @MainActor
 final class LeadFormViewModel: ObservableObject {
 
-    // MARK: - Dependencies
-
     private let validator: any FormValidating
-
-    // MARK: - Form Configuration
-
     let formConfig: LeadFormConfig
 
-    // MARK: - Form State
-
     @Published private(set) var formValues = LeadFormValues()
-
     @Published private(set) var errors: [String: String] = [:]
-
     @Published private(set) var submission: LeadSubmission?
-
     @Published private(set) var hasSubmitted = false
-
-    // MARK: - Initializer (Dependency Injection)
 
     init(
         config: LeadFormConfig = LeadFormBuilder.makeLeadForm(),
@@ -41,103 +29,73 @@ final class LeadFormViewModel: ObservableObject {
         self.validator = validator
     }
 
-    // MARK: - Update Text Values
+    // MARK: - Updates
 
-    func updateText(
-        fieldName: String,
-        value: String
-    ) {
-        formValues.updateText(
-            fieldName: fieldName,
-            value: value
-        )
-
+    func updateText(fieldName: String, value: String) {
+        formValues.updateText(fieldName: fieldName, value: value)
         errors[fieldName] = nil
         submission = nil
+        clearErrorsForHiddenFields()
 
-        // Clear stale company-name error when hidden
-        if fieldName == "leadType", value != "Company" {
-            errors["companyName"] = nil
+        // Selects have no "blur", so validate as soon as a choice is made.
+        if config(named: fieldName)?.type == .select {
+            validateField(fieldName: fieldName)
         }
     }
 
-    // MARK: - Update Checkbox Values
-
-    func updateCheckbox(
-        fieldName: String,
-        value: Bool
-    ) {
-        formValues.updateCheckbox(
-            fieldName: fieldName,
-            value: value
-        )
-
+    func updateCheckbox(fieldName: String, value: Bool) {
+        formValues.updateCheckbox(fieldName: fieldName, value: value)
         errors[fieldName] = nil
         submission = nil
+        validateField(fieldName: fieldName)
     }
 
-    // MARK: - Get Field Visibility
+    // MARK: - Visibility
 
     func isFieldVisible(_ field: FieldConfig) -> Bool {
-
-        guard let condition = field.visibilityCondition else {
-            return true
-        }
-
-        let actualValue = formValues.value(
-            for: condition.fieldName
-        )
-
-        return actualValue == condition.expectedValue
+        guard let condition = field.visibilityCondition else { return true }
+        return formValues.value(for: condition.fieldName) == condition.expectedValue
     }
 
-    // MARK: - Validate Individual Field (On Blur)
+    // MARK: - Validation
 
+    /// Called when a field loses focus.
     func validateField(fieldName: String) {
+        // After a successful submit the form is reset; don't flag the fresh form.
+        guard submission == nil else { return }
 
-        let validationErrors = validator.validate(
-            config: formConfig,
-            values: formValues
-        )
-
-        errors[fieldName] = validationErrors[fieldName]
+        let all = validator.validate(config: formConfig, values: formValues)
+        errors[fieldName] = all[fieldName]
     }
-
-    // MARK: - Submit Form
 
     @discardableResult
     func submitForm() -> Bool {
-
         hasSubmitted = true
 
-        let validationErrors = validator.validate(
-            config: formConfig,
-            values: formValues
-        )
+        let all = validator.validate(config: formConfig, values: formValues)
+        errors = all
 
-        errors = validationErrors
-
-        guard validationErrors.isEmpty else {
+        guard all.isEmpty else {
             submission = nil
             return false
         }
 
-        // Preserve the successful submission
         submission = LeadSubmission(values: formValues)
-
-        // Clear inputs for the next lead
-        clearFormInputs()
-
-        return true
-    }
-    
-    
-    // MARK: - Reset Form Inputs
-
-    private func clearFormInputs() {
         formValues = LeadFormValues()
         errors = [:]
         hasSubmitted = false
+        return true
     }
-    
+
+    // MARK: - Helpers
+
+    private func config(named name: String) -> FieldConfig? {
+        formConfig.fields.first { $0.name == name }
+    }
+
+    private func clearErrorsForHiddenFields() {
+        for field in formConfig.fields where !isFieldVisible(field) {
+            errors[field.name] = nil
+        }
+    }
 }

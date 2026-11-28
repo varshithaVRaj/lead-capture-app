@@ -13,6 +13,8 @@ import DesignSystem
 struct DynamicFormView: View {
 
     @ObservedObject var viewModel: LeadFormViewModel
+    var onFieldFocused: (String) -> Void = { _ in }
+
     @State private var availableWidth: CGFloat = 0
 
     private var visibleFields: [FieldConfig] {
@@ -27,8 +29,16 @@ struct DynamicFormView: View {
                 isChecked: viewModel.formValues.checkboxValue(for: field.name),
                 error: viewModel.errors[field.name],
                 onTextChange: { viewModel.updateText(fieldName: field.name, value: $0) },
-                onCheckboxChange: { viewModel.updateCheckbox(fieldName: field.name, value: $0) }
+                onCheckboxChange: { viewModel.updateCheckbox(fieldName: field.name, value: $0) },
+                onFocusChange: { focused in
+                    if focused {
+                        onFieldFocused(field.name)
+                    } else {
+                        viewModel.validateField(fieldName: field.name)
+                    }
+                }
             )
+            .id(field.name)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }

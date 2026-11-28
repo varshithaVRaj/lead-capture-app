@@ -95,7 +95,8 @@ struct LeadFormBuilder {
                 placeholder: "Enter 10-digit phone number",
                 validations: [.required, .exactDigitCount(10)],
                 options: [],
-                visibilityCondition: nil
+                visibilityCondition: nil,
+                keyboard: .phone
             )
         )
 
