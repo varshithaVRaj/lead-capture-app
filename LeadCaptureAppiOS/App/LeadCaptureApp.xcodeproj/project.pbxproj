@@ -10,14 +10,30 @@
 		4600D5F030BA03A700C11E95 /* DesignSystem in Frameworks */ = {isa = PBXBuildFile; productRef = 4600D5EF30BA03A700C11E95 /* DesignSystem */; };
 /* End PBXBuildFile section */
 
+/* Begin PBXContainerItemProxy section */
+		4610B64A30BAC766009E86EC /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4600D5D830B9E48300C11E95 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4600D5DF30B9E48300C11E95;
+			remoteInfo = LeadCaptureApp;
+		};
+/* End PBXContainerItemProxy section */
+
 /* Begin PBXFileReference section */
 		4600D5E030B9E48300C11E95 /* LeadCaptureApp.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LeadCaptureApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		4610B64630BAC766009E86EC /* LeadCaptureAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LeadCaptureAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		4600D5E230B9E48300C11E95 /* LeadCaptureApp */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = LeadCaptureApp;
+			sourceTree = "<group>";
+		};
+		4610B64730BAC766009E86EC /* LeadCaptureAppTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LeadCaptureAppTests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -31,6 +47,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4610B64330BAC766009E86EC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -38,6 +61,7 @@
 			isa = PBXGroup;
 			children = (
 				4600D5E230B9E48300C11E95 /* LeadCaptureApp */,
+				4610B64730BAC766009E86EC /* LeadCaptureAppTests */,
 				4600D5E130B9E48300C11E95 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -46,6 +70,7 @@
 			isa = PBXGroup;
 			children = (
 				4600D5E030B9E48300C11E95 /* LeadCaptureApp.app */,
+				4610B64630BAC766009E86EC /* LeadCaptureAppTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -76,6 +101,29 @@
 			productReference = 4600D5E030B9E48300C11E95 /* LeadCaptureApp.app */;
 			productType = "com.apple.product-type.application";
 		};
+		4610B64530BAC766009E86EC /* LeadCaptureAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 4610B64C30BAC766009E86EC /* Build configuration list for PBXNativeTarget "LeadCaptureAppTests" */;
+			buildPhases = (
+				4610B64230BAC766009E86EC /* Sources */,
+				4610B64330BAC766009E86EC /* Frameworks */,
+				4610B64430BAC766009E86EC /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				4610B64B30BAC766009E86EC /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				4610B64730BAC766009E86EC /* LeadCaptureAppTests */,
+			);
+			name = LeadCaptureAppTests;
+			packageProductDependencies = (
+			);
+			productName = LeadCaptureAppTests;
+			productReference = 4610B64630BAC766009E86EC /* LeadCaptureAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -88,6 +136,10 @@
 				TargetAttributes = {
 					4600D5DF30B9E48300C11E95 = {
 						CreatedOnToolsVersion = 26.5;
+					};
+					4610B64530BAC766009E86EC = {
+						CreatedOnToolsVersion = 26.5;
+						TestTargetID = 4600D5DF30B9E48300C11E95;
 					};
 				};
 			};
@@ -109,12 +161,20 @@
 			projectRoot = "";
 			targets = (
 				4600D5DF30B9E48300C11E95 /* LeadCaptureApp */,
+				4610B64530BAC766009E86EC /* LeadCaptureAppTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
 		4600D5DE30B9E48300C11E95 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		4610B64430BAC766009E86EC /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -131,7 +191,22 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		4610B64230BAC766009E86EC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		4610B64B30BAC766009E86EC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4600D5DF30B9E48300C11E95 /* LeadCaptureApp */;
+			targetProxy = 4610B64A30BAC766009E86EC /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
 		4600D5E930B9E48500C11E95 /* Debug */ = {
@@ -315,6 +390,46 @@
 			};
 			name = Release;
 		};
+		4610B64D30BAC766009E86EC /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = iOSTutor.LeadCaptureAppTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LeadCaptureApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LeadCaptureApp";
+			};
+			name = Debug;
+		};
+		4610B64E30BAC766009E86EC /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = iOSTutor.LeadCaptureAppTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/LeadCaptureApp.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/LeadCaptureApp";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -332,6 +447,15 @@
 			buildConfigurations = (
 				4600D5EC30B9E48500C11E95 /* Debug */,
 				4600D5ED30B9E48500C11E95 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		4610B64C30BAC766009E86EC /* Build configuration list for PBXNativeTarget "LeadCaptureAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				4610B64D30BAC766009E86EC /* Debug */,
+				4610B64E30BAC766009E86EC /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
