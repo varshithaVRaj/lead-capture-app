@@ -13,13 +13,18 @@ import Combine
 @MainActor
 final class LeadFormViewModel: ObservableObject {
 
+    // MARK: - Dependencies
+
     private let validator: any FormValidating
     let formConfig: LeadFormConfig
+
+    // MARK: - State
 
     @Published private(set) var formValues = LeadFormValues()
     @Published private(set) var errors: [String: String] = [:]
     @Published private(set) var submission: LeadSubmission?
-    @Published private(set) var hasSubmitted = false
+
+    // MARK: - Init
 
     init(
         config: LeadFormConfig = LeadFormBuilder.makeLeadForm(),
@@ -61,17 +66,14 @@ final class LeadFormViewModel: ObservableObject {
 
     /// Called when a field loses focus.
     func validateField(fieldName: String) {
-        // After a successful submit the form is reset; don't flag the fresh form.
-        guard submission == nil else { return }
-
         let all = validator.validate(config: formConfig, values: formValues)
         errors[fieldName] = all[fieldName]
     }
 
+    // MARK: - Submit / Reset
+
     @discardableResult
     func submitForm() -> Bool {
-        hasSubmitted = true
-
         let all = validator.validate(config: formConfig, values: formValues)
         errors = all
 
@@ -80,14 +82,39 @@ final class LeadFormViewModel: ObservableObject {
             return false
         }
 
-        submission = LeadSubmission(values: formValues)
-        formValues = LeadFormValues()
-        errors = [:]
-        hasSubmitted = false
+        submission = makeSubmission()
         return true
     }
 
+    func resetForm() {
+        formValues = LeadFormValues()
+        errors = [:]
+        submission = nil
+    }
+
     // MARK: - Helpers
+
+    private func makeSubmission() -> LeadSubmission {
+        let rows = formConfig.fields
+            .filter { isFieldVisible($0) }
+            .map { field in
+                LeadSubmission.Row(
+                    id: field.name,
+                    label: field.label,
+                    value: displayValue(for: field)
+                )
+            }
+        return LeadSubmission(rows: rows)
+    }
+
+    private func displayValue(for field: FieldConfig) -> String {
+        if field.type == .checkbox {
+            return formValues.checkboxValue(for: field.name) ? "Yes" : "No"
+        }
+        let text = formValues.value(for: field.name)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        return text.isEmpty ? "—" : text
+    }
 
     private func config(named name: String) -> FieldConfig? {
         formConfig.fields.first { $0.name == name }

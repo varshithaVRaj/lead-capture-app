@@ -7,7 +7,7 @@ let package = Package(
     name: "DesignSystem",
     
     platforms: [
-         .iOS(.v17)
+        .iOS(.v17)
        ],
     
     products: [

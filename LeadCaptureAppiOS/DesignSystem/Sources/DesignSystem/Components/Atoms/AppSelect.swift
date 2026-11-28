@@ -8,7 +8,6 @@
 
 
 import SwiftUI
-import DesignSystem
 
 public struct AppSelect: View {
     private let title: String

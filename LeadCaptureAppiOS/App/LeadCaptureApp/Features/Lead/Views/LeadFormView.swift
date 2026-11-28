@@ -5,6 +5,8 @@ struct LeadFormView: View {
 
     @StateObject private var viewModel = LeadFormViewModel()
 
+    private let summaryID = "submission-summary"
+
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
@@ -22,19 +24,15 @@ struct LeadFormView: View {
 
                         DynamicFormView(
                             viewModel: viewModel,
-                            onFieldFocused: { scroll(to: $0, using: proxy) }
+                            onFieldFocused: { scroll(to: $0, anchor: .center, using: proxy) }
                         )
 
-                        if viewModel.submission != nil {
-                            HStack(spacing: AppSpacing.small) {
-                                Image(systemName: "checkmark.circle.fill")
-                                    .foregroundStyle(AppColors.success)
-                                Text("Form submitted successfully!")
-                            }
-                            .padding(AppSpacing.regular)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(AppColors.surface)
-                            .clipShape(RoundedRectangle(cornerRadius: 8))
+                        if let submission = viewModel.submission {
+                            SubmissionSummaryView(
+                                submission: submission,
+                                onReset: { viewModel.resetForm() }
+                            )
+                            .id(summaryID)
                         }
                     }
                     .padding(AppSpacing.formPadding)
@@ -43,6 +41,11 @@ struct LeadFormView: View {
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .safeAreaInset(edge: .bottom) { submitBar }
+                .onChange(of: viewModel.submission) { _, newValue in
+                    if newValue != nil {
+                        scroll(to: summaryID, anchor: .top, using: proxy)
+                    }
+                }
             }
             .navigationTitle("Lead Details")
             .navigationBarTitleDisplayMode(.inline)
@@ -72,11 +75,11 @@ struct LeadFormView: View {
 
     // MARK: - Helpers
 
-    private func scroll(to id: String, using proxy: ScrollViewProxy) {
+    private func scroll(to id: String, anchor: UnitPoint, using proxy: ScrollViewProxy) {
         Task { @MainActor in
-            // Wait for the keyboard to appear so the visible area is correct.
+            // Let the keyboard / new content settle before scrolling.
             try? await Task.sleep(for: .milliseconds(300))
-            withAnimation { proxy.scrollTo(id, anchor: .center) }
+            withAnimation { proxy.scrollTo(id, anchor: anchor) }
         }
     }
 
