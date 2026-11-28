@@ -37,6 +37,14 @@ struct FieldConfig: Identifiable, Equatable, Sendable {
     }
 }
 
+extension FieldConfig {
+    /// The single definition of "is this field visible for these values?"
+    func isVisible(in values: LeadFormValues) -> Bool {
+        guard let condition = visibilityCondition else { return true }
+        return values.value(for: condition.fieldName) == condition.expectedValue
+    }
+}
+
 // MARK: - Field Visibility Condition
 
 struct FieldVisibilityCondition: Equatable, Sendable {

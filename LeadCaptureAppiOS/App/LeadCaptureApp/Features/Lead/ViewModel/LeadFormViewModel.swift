@@ -58,8 +58,7 @@ final class LeadFormViewModel: ObservableObject {
     // MARK: - Visibility
 
     func isFieldVisible(_ field: FieldConfig) -> Bool {
-        guard let condition = field.visibilityCondition else { return true }
-        return formValues.value(for: condition.fieldName) == condition.expectedValue
+        field.isVisible(in: formValues)
     }
 
     // MARK: - Validation

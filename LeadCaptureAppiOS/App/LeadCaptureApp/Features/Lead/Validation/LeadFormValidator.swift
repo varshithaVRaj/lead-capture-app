@@ -11,7 +11,7 @@ import Foundation
 
 struct LeadFormValidator: FormValidating {
 
-    // MARK: - Main Validation Function
+    // MARK: - Main validation (pure: config + values in, errors out)
 
     func validate(
         config: LeadFormConfig,
@@ -20,30 +20,11 @@ struct LeadFormValidator: FormValidating {
 
         var errors: [String: String] = [:]
 
-        for field in config.fields {
-
-            // Check conditional visibility
-            if let condition = field.visibilityCondition {
-
-                let actualValue = values.value(
-                    for: condition.fieldName
-                )
-
-                guard actualValue == condition.expectedValue else {
-                    continue
-                }
-            }
-
-            // Validate each rule
+        for field in config.fields where field.isVisible(in: values) {
             for rule in field.validations {
-
-                if let error = validateRule(
-                    rule,
-                    field: field,
-                    values: values
-                ) {
+                if let error = validate(rule, field: field, values: values) {
                     errors[field.name] = error
-                    break
+                    break   // first failing rule wins
                 }
             }
         }
@@ -51,56 +32,44 @@ struct LeadFormValidator: FormValidating {
         return errors
     }
 
-    // MARK: - Individual Rule Validation
+    // MARK: - Single rule
 
-    private func validateRule(
+    private func validate(
         _ rule: FieldValidationRule,
         field: FieldConfig,
         values: LeadFormValues
     ) -> String? {
 
-        let textValue = values.value(for: field.name)
+        let text = values.value(for: field.name)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
 
         switch rule {
 
         case .required:
-
             if field.type == .checkbox {
                 return values.checkboxValue(for: field.name)
                     ? nil
                     : "\(field.label) must be accepted"
             }
-
-            return textValue.trimmingCharacters(
-                in: .whitespacesAndNewlines
-            ).isEmpty
-                ? "\(field.label) is required"
-                : nil
+            return text.isEmpty ? "\(field.label) is required" : nil
 
         case .validEmail:
-
-            let emailPattern =
-                #"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"#
-
-            return textValue.range(
-                of: emailPattern,
-                options: .regularExpression
-            ) == nil
+            if text.isEmpty { return nil }   // emptiness is the `required` rule's job
+            let pattern = #"^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"#
+            return text.range(of: pattern, options: .regularExpression) == nil
                 ? "Please enter a valid email address"
                 : nil
 
         case .exactDigitCount(let count):
-
-            let isValid = textValue.count == count &&
-                textValue.allSatisfy(\.isNumber)
-
+            if text.isEmpty { return nil }
+            let isValid = text.count == count
+                && text.allSatisfy { $0.isASCII && $0.isNumber }
             return isValid
                 ? nil
-                : "Phone must contain exactly \(count) digits"
+                : "\(field.label) must contain exactly \(count) digits"
 
         case .maxLength(let maximum):
-
-            return textValue.count <= maximum
+            return text.count <= maximum
                 ? nil
                 : "\(field.label) cannot exceed \(maximum) characters"
         }
