@@ -9,14 +9,15 @@
 
 import SwiftUI
 
+/// Label + control + hint + error. The one place these are laid out.
 public struct FormFieldView<Content: View>: View {
-    private let label: String
+    private let label: String?
     private let hint: String?
     private let error: String?
     private let content: Content
 
     public init(
-        label: String,
+        label: String? = nil,
         hint: String? = nil,
         error: String? = nil,
         @ViewBuilder content: () -> Content
@@ -29,22 +30,26 @@ public struct FormFieldView<Content: View>: View {
 
     public var body: some View {
         VStack(alignment: .leading, spacing: AppSpacing.small) {
-            Text(label)
-                .font(AppTypography.fieldLabel)
-                .foregroundStyle(AppColors.primaryText)
+            if let label {
+                Text(label)
+                    .font(AppTypography.fieldLabel)
+                    .foregroundStyle(AppColors.primaryText)
+            }
 
             content
 
-            if let hint {
-                Text(hint)
-                    .font(AppTypography.caption)
-                    .foregroundStyle(AppColors.secondaryText)
-            }
-
+            // An error replaces the hint, so the two never stack.
             if let error {
                 Text(error)
                     .font(AppTypography.error)
                     .foregroundStyle(AppColors.error)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .accessibilityLabel("Error: \(error)")
+            } else if let hint {
+                Text(hint)
+                    .font(AppTypography.caption)
+                    .foregroundStyle(AppColors.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -96,7 +96,8 @@ struct LeadFormBuilder {
                 validations: [.required, .exactDigitCount(10)],
                 options: [],
                 visibilityCondition: nil,
-                keyboard: .phone
+                keyboard: .phone,
+                hint: "10 digits, numbers only"
             )
         )
 
@@ -110,7 +111,8 @@ struct LeadFormBuilder {
                 validations: [.maxLength(200)],
                 options: [],
                 visibilityCondition: nil,
-                span: .full
+                span: .full,
+                hint: "Optional"
             )
         )
 

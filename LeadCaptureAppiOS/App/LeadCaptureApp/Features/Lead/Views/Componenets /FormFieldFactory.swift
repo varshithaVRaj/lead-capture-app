@@ -12,7 +12,9 @@ import DesignSystem
 
 enum FormFieldFactory {
 
+    /// Maps a field config to its control, wrapped in the shared field component.
     @MainActor
+    @ViewBuilder
     static func makeField(
         field: FieldConfig,
         value: String,
@@ -21,67 +23,69 @@ enum FormFieldFactory {
         onTextChange: @escaping (String) -> Void,
         onCheckboxChange: @escaping (Bool) -> Void,
         onFocusChange: @escaping (Bool) -> Void
-    ) -> AnyView {
+    ) -> some View {
+        FormFieldView(
+            // The checkbox carries its own text, so it gets no separate label.
+            label: field.type == .checkbox ? nil : field.label,
+            hint: field.hint,
+            error: error
+        ) {
+            control(
+                for: field,
+                value: value,
+                isChecked: isChecked,
+                onTextChange: onTextChange,
+                onCheckboxChange: onCheckboxChange,
+                onFocusChange: onFocusChange
+            )
+        }
+    }
 
-        let fieldView: AnyView
+    // MARK: - Type → control
 
+    @MainActor
+    @ViewBuilder
+    private static func control(
+        for field: FieldConfig,
+        value: String,
+        isChecked: Bool,
+        onTextChange: @escaping (String) -> Void,
+        onCheckboxChange: @escaping (Bool) -> Void,
+        onFocusChange: @escaping (Bool) -> Void
+    ) -> some View {
         switch field.type {
 
         case .text, .email:
             let isEmail = field.type == .email
-            fieldView = AnyView(
-                AppTextField(
-                    title: field.label,
-                    placeholder: field.placeholder,
-                    text: Binding(get: { value }, set: { onTextChange($0) }),
-                    keyboardType: keyboardType(for: field),
-                    autocapitalization: isEmail ? .never : .sentences,
-                    isAutocorrectionDisabled: isEmail,
-                    onFocusChange: onFocusChange
-                )
+            AppTextField(
+                placeholder: field.placeholder,
+                text: Binding(get: { value }, set: { onTextChange($0) }),
+                keyboardType: keyboardType(for: field),
+                autocapitalization: isEmail ? .never : .sentences,
+                isAutocorrectionDisabled: isEmail,
+                onFocusChange: onFocusChange
             )
 
         case .select:
-            fieldView = AnyView(
-                AppSelect(
-                    title: field.label,
-                    placeholder: field.placeholder,
-                    options: field.options,
-                    selection: Binding(get: { value }, set: { onTextChange($0) })
-                )
+            AppSelect(
+                placeholder: field.placeholder,
+                options: field.options,
+                selection: Binding(get: { value }, set: { onTextChange($0) })
             )
 
         case .textarea:
-            fieldView = AnyView(
-                AppTextEditor(
-                    title: field.label,
-                    placeholder: field.placeholder,
-                    text: Binding(get: { value }, set: { onTextChange($0) }),
-                    characterLimit: maxLength(for: field) ?? 200,
-                    onFocusChange: onFocusChange
-                )
+            AppTextEditor(
+                text: Binding(get: { value }, set: { onTextChange($0) }),
+                characterLimit: maxLength(for: field) ?? 200,
+                onFocusChange: onFocusChange
             )
 
         case .checkbox:
-            fieldView = AnyView(
-                AppCheckbox(
-                    title: field.label,
-                    isChecked: Binding(get: { isChecked }, set: { onCheckboxChange($0) })
-                )
+            AppCheckbox(
+                title: field.label,
+                isChecked: Binding(get: { isChecked }, set: { onCheckboxChange($0) })
             )
         }
-
-        return AnyView(
-            VStack(alignment: .leading, spacing: AppSpacing.small) {
-                fieldView
-
-                if let error {
-                    Text(error)
-                        .font(AppTypography.error)
-                        .foregroundStyle(AppColors.error)
-                }
-            }
-        )
     }
 
     // MARK: - Config → UI mapping
@@ -94,7 +98,7 @@ enum FormFieldFactory {
         }
     }
 
-    /// Reads the limit from the config instead of hardcoding 200.
+    /// Reads the limit from the config rule instead of hardcoding it.
     private static func maxLength(for field: FieldConfig) -> Int? {
         for rule in field.validations {
             if case .maxLength(let limit) = rule { return limit }

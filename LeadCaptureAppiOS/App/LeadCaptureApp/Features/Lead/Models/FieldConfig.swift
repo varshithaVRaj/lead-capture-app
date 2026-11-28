@@ -30,6 +30,7 @@ struct FieldConfig: Identifiable, Equatable, Sendable {
     let visibilityCondition: FieldVisibilityCondition?
     var span: FieldSpan = .half
     var keyboard: FieldKeyboard = .standard
+    var hint: String? = nil
 
     var id: String {
         name

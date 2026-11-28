@@ -10,8 +10,6 @@
 import SwiftUI
 
 public struct AppTextEditor: View {
-    private let title: String
-    private let placeholder: String
     private let characterLimit: Int
     private let onFocusChange: ((Bool) -> Void)?
 
@@ -19,25 +17,17 @@ public struct AppTextEditor: View {
     @FocusState private var isFocused: Bool
 
     public init(
-        title: String,
-        placeholder: String,
         text: Binding<String>,
         characterLimit: Int = 200,
         onFocusChange: ((Bool) -> Void)? = nil
     ) {
-        self.title = title
-        self.placeholder = placeholder
         self._text = text
         self.characterLimit = characterLimit
         self.onFocusChange = onFocusChange
     }
 
     public var body: some View {
-        VStack(alignment: .leading, spacing: AppSpacing.small) {
-            Text(title)
-                .font(AppTypography.fieldLabel)
-                .foregroundStyle(AppColors.primaryText)
-
+        VStack(alignment: .leading, spacing: AppSpacing.xSmall) {
             TextEditor(text: $text)
                 .focused($isFocused)
                 .font(AppTypography.body)
