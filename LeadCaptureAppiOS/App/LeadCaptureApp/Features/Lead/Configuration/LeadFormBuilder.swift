@@ -108,7 +108,8 @@ struct LeadFormBuilder {
                 placeholder: "Enter additional information",
                 validations: [.maxLength(200)],
                 options: [],
-                visibilityCondition: nil
+                visibilityCondition: nil,
+                span: .full
             )
         )
 
@@ -121,7 +122,8 @@ struct LeadFormBuilder {
                 placeholder: "",
                 validations: [.required],
                 options: [],
-                visibilityCondition: nil
+                visibilityCondition: nil,
+                span: .full
             )
         )
 

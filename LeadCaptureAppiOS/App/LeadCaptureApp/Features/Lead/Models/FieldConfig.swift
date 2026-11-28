@@ -9,6 +9,11 @@
 
 import Foundation
 
+enum FieldSpan: Equatable, Sendable {
+    case half   // shares a row in the two-column layout
+    case full   // takes the whole row
+}
+
 struct FieldConfig: Identifiable, Equatable, Sendable {
 
     let name: String
@@ -18,6 +23,7 @@ struct FieldConfig: Identifiable, Equatable, Sendable {
     let validations: [FieldValidationRule]
     let options: [String]
     let visibilityCondition: FieldVisibilityCondition?
+    var span: FieldSpan = .half
 
     var id: String {
         name

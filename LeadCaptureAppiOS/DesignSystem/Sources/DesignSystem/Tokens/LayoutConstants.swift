@@ -19,4 +19,5 @@ public enum LayoutConstants {
     // Form layout
     public static let singleColumn = 1
     public static let twoColumns = 2
+    public static let twoColumnBreakpoint: CGFloat = 600
 }

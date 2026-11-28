@@ -13,44 +13,24 @@ import DesignSystem
 struct DynamicFormView: View {
 
     @ObservedObject var viewModel: LeadFormViewModel
+    @State private var availableWidth: CGFloat = 0
+
+    private var visibleFields: [FieldConfig] {
+        viewModel.formConfig.fields.filter { viewModel.isFieldVisible($0) }
+    }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: AppSpacing.large) {
-
-            ForEach(viewModel.formConfig.fields) { field in
-
-                if viewModel.isFieldVisible(field) {
-
-                    FormFieldFactory.makeField(
-                        field: field,
-
-                        value: viewModel.formValues.value(
-                            for: field.name
-                        ),
-
-                        isChecked: viewModel.formValues.checkboxValue(
-                            for: field.name
-                        ),
-
-                        error: viewModel.errors[field.name],
-
-                        onTextChange: { newValue in
-                            viewModel.updateText(
-                                fieldName: field.name,
-                                value: newValue
-                            )
-                        },
-
-                        onCheckboxChange: { newValue in
-                            viewModel.updateCheckbox(
-                                fieldName: field.name,
-                                value: newValue
-                            )
-                        }
-                    )
-                }
-            }
+        LeadFormLayout(fields: visibleFields, availableWidth: availableWidth) { field in
+            FormFieldFactory.makeField(
+                field: field,
+                value: viewModel.formValues.value(for: field.name),
+                isChecked: viewModel.formValues.checkboxValue(for: field.name),
+                error: viewModel.errors[field.name],
+                onTextChange: { viewModel.updateText(fieldName: field.name, value: $0) },
+                onCheckboxChange: { viewModel.updateCheckbox(fieldName: field.name, value: $0) }
+            )
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { availableWidth = $0 }
     }
 }
