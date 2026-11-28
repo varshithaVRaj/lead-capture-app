@@ -1,145 +1,176 @@
 # Lead Capture App
 
-A lead capture form for iOS, built with Swift and SwiftUI. The form renders itself from a config array, validates on blur and on submit, and adapts from a narrow iPhone (one column) to iPad (two columns).
+A configuration-driven lead capture form built with **Swift and SwiftUI**. The form creates its fields from a configuration array, validates user input, displays field-level errors, and adapts its layout to compact and regular screen widths.
 
-The UI is built on a small design system, organised as a **local Swift Package**. It uses **MVVM**, and it has **no third-party libraries**.
+The project includes a small reusable design system implemented as a **local Swift Package** and uses **MVVM** to separate UI, form state, configuration, and validation logic.
 
 ## Requirements
 
-- Xcode 26 or later
-- iOS 26.5 Simulator or device (the design system package itself supports iOS 17+)
-- Tested on: iPhone SE, iPhone 17 Pro, iPad (edit this list to match what you tested)
+- macOS with a compatible version of Xcode
+- An iOS Simulator or iOS device
+- Swift and SwiftUI
+- No third-party UI or form libraries are used
+
+The app target is currently configured for **iOS 26.5**. The local `DesignSystem` package declares iOS 17 as its minimum supported platform.
 
 ## How to install and run
 
-1. Clone the repository.
+1. Clone or download this repository.
 2. Open `LeadCaptureAppiOS/App/LeadCaptureApp.xcodeproj` in Xcode.
-3. Wait for Xcode to resolve the local `DesignSystem` package (shown under **Package Dependencies**).
-4. Choose the **LeadCaptureApp** scheme and an iOS Simulator, for example iPhone SE or iPad.
-5. Press **Cmd+R**.
+3. Allow Xcode to resolve the local `DesignSystem` package.
+4. Select the `LeadCaptureApp` scheme.
+5. Choose an available iOS Simulator or connected device.
+6. Build and run using **Cmd+R**.
 
-There is nothing else to install and no backend to run.
+No backend service, API credentials, or additional package installation is required.
 
-## Folder layout
+## Folder structure
 
-```
+```text
 lead-capture-app/
 ├── README.md
 └── LeadCaptureAppiOS/
-    ├── DesignSystem/                      Local Swift Package (reusable, no lead code)
+    ├── DesignSystem/                         Local Swift Package
     │   ├── Package.swift
-    │   └── Sources/DesignSystem/
-    │       ├── Tokens/                    Colors, spacing, typography, layout breakpoint
-    │       └── Components/
-    │           ├── Atoms/                 Text field, text editor, select, checkbox, button
-    │           └── Molecules/             FormFieldView (label, control, hint, error)
+    │   └── Sources/
+    │       └── DesignSystem/
+    │           ├── Tokens/
+    │           │   ├── AppColors.swift
+    │           │   ├── AppSpacing.swift
+    │           │   ├── AppTypography.swift
+    │           │   └── LayoutConstants.swift
+    │           └── Components/
+    │               ├── Atoms/
+    │               │   ├── AppButton.swift
+    │               │   ├── AppCheckbox.swift
+    │               │   ├── AppSelect.swift
+    │               │   ├── AppTextEditor.swift
+    │               │   └── AppTextField.swift
+    │               └── Molecules/
+    │                   └── FormFieldView.swift
     └── App/
-        ├── LeadCaptureApp.xcodeproj
-        └── LeadCaptureApp/
-            ├── LeadCaptureAppApp.swift    App entry point
-            ├── ContentView.swift
-            └── Features/Lead/             Everything specific to the lead form
-                ├── Configuration/         The form config
-                ├── Models/                FieldConfig, FieldType, rules, values, submission
-                ├── Validation/            Validation rules
-                ├── ViewModel/             LeadFormViewModel
-                └── Views/                 Screen, form, layout, field factory
+        └── LeadCaptureApp.xcodeproj
+            └── LeadCaptureApp/
+                ├── LeadCaptureAppApp.swift
+                ├── ContentView.swift
+                └── Features/
+                    └── Lead/
+                        ├── Configuration/
+                        ├── Models/
+                        ├── Validation/
+                        ├── ViewModel/
+                        └── Views/
 ```
 
-## Where things live
+## Design system
 
-| What | Where |
+The reusable design system is kept separate from the lead feature and is organized into tokens and reusable SwiftUI components.
+
+| Design system element | Location |
 |---|---|
-| Tokens (color, spacing, typography) | `DesignSystem/Sources/DesignSystem/Tokens/` (`AppColors`, `AppSpacing`, `AppTypography`) |
-| Two-column breakpoint token | `Tokens/LayoutConstants.swift` (`twoColumnBreakpoint`) |
-| Atoms (reusable components) | `DesignSystem/Sources/DesignSystem/Components/Atoms/` |
-| Field component (label, control, hint, error) | `Components/Molecules/FormFieldView.swift` |
-| Form config | `Features/Lead/Configuration/LeadFormBuilder.swift` |
-| Field model (name, type, label, validations, span, hint…) | `Features/Lead/Models/FieldConfig.swift` |
-| Validation rules | `Features/Lead/Validation/LeadFormValidator.swift` |
-| Type → SwiftUI view mapping | `Features/Lead/Views/Components/FormFieldFactory.swift` |
+| Color tokens | `DesignSystem/Sources/DesignSystem/Tokens/AppColors.swift` |
+| Spacing tokens | `DesignSystem/Sources/DesignSystem/Tokens/AppSpacing.swift` |
+| Typography tokens | `DesignSystem/Sources/DesignSystem/Tokens/AppTypography.swift` |
+| Layout breakpoint | `DesignSystem/Sources/DesignSystem/Tokens/LayoutConstants.swift` |
+| Text input, text editor, select, checkbox, button | `DesignSystem/Sources/DesignSystem/Components/Atoms/` |
+| Reusable field component (label, control, hint, error) | `DesignSystem/Sources/DesignSystem/Components/Molecules/FormFieldView.swift` |
 
-The design system does not import or know about anything in `Features/Lead`.
+The `DesignSystem` package does not import or depend on the lead feature. The app depends on the package, keeping the dependency direction one-way.
 
-## How to add a field
+## Dynamic form configuration
 
-Adding a field means adding one config entry in `LeadFormBuilder.makeLeadForm()`. The screen, the layout and the submitted-values card do not change.
+The lead form configuration is defined in:
 
-```swift
-builder.addField(
-    FieldConfig(
-        name: "city",
-        type: .text,
-        label: "City",
-        placeholder: "Enter your city",
-        validations: [.required],
-        options: [],
-        visibilityCondition: nil
-    )
-)
-```
+`LeadCaptureApp/Features/Lead/Configuration/LeadFormBuilder.swift`
 
-Optional properties on `FieldConfig`:
+The configuration describes each field's name, type, label, placeholder, validation rules, options, and any visibility or layout conditions.
 
-- `span: .full` makes the field take the whole row in the two-column layout.
-- `keyboard: .phone` selects the number pad.
-- `hint: "…"` shows helper text under the control.
-- `visibilityCondition` shows the field only when another field has a given value (Company name uses this with Lead type).
+The configured fields are:
 
-Supported types: `text`, `email`, `select`, `textarea`, `checkbox`.
+- **Full Name** — text, required
+- **Email** — email, required, valid email format
+- **Lead Type** — select, required; Individual or Company
+- **Company Name** — text; displayed and required only when Lead Type is Company
+- **Phone** — text, required, exactly 10 digits
+- **Notes** — textarea, optional, maximum 200 characters
+- **Consent** — checkbox, required
+
+`DynamicFormView` iterates over the configured and currently visible fields. `FormFieldFactory` maps each field type to its corresponding SwiftUI component. This keeps individual field controls out of the main screen and allows the form to be extended through configuration.
 
 ## Validation
 
-Validation lives in one place: `LeadFormValidator`, which conforms to the `FormValidating` protocol.
+Validation is separated from the SwiftUI views and is implemented in:
 
-- It is a pure function: `validate(config:values:) -> [fieldName: errorMessage]`. It has no UI state and no side effects.
-- Rules are declared in the config (`.required`, `.validEmail`, `.exactDigitCount(10)`, `.maxLength(200)`). The first failing rule for a field produces its message.
-- Fields hidden by their visibility condition are skipped, so Company name is required only while Lead type is Company.
-- **On blur:** when a field loses focus, the ViewModel validates it and the error appears under that field. Select and checkbox validate as soon as a value is chosen, since they have no keyboard focus.
-- **On submit:** every visible field is validated and every error is shown. Submit is blocked while any error exists.
-- The SwiftUI views contain no lead-specific rules.
+- `Features/Lead/Validation/FormValidating.swift`
+- `Features/Lead/Validation/LeadFormValidator.swift`
 
-## How MVVM is implemented
+The validator receives the form configuration and current values, then returns field-level validation errors. Validation rules are declared with the field configuration rather than embedded in reusable UI components.
 
-- **Model:** `FieldConfig`, `FieldType`, `FieldValidationRule`, `LeadFormValues` and `LeadSubmission`, which are plain value types with no UI code.
-- **ViewModel:** `LeadFormViewModel` is a `@MainActor` `ObservableObject`. It owns the state (`formValues`, `errors`, `submission`) as `@Published private(set)` properties. It exposes intents: `updateText`, `updateCheckbox`, `validateField`, `submitForm` and `resetForm`. The validator is injected through `FormValidating`.
-- **View:** `LeadFormView` creates the ViewModel with `@StateObject`. `DynamicFormView` observes it and renders one field per visible config entry. Views only read state and call ViewModel methods.
+The form supports the assignment's validation behavior:
 
-Data flow: user input → ViewModel updates `formValues` → validator returns errors → ViewModel publishes → views re-render.
+- Validate fields when focus leaves them (blur).
+- Validate all visible fields on submit.
+- Display errors beneath their corresponding fields.
+- Prevent submission while validation errors remain.
+- Apply the Company Name requirement only while that field is visible.
+- Apply the configured email, phone digit-count, and Notes length rules.
 
-## How the local Swift Package is integrated
+The SwiftUI views do not contain lead-specific validation rules.
 
-- `LeadCaptureAppiOS/DesignSystem/Package.swift` declares a `DesignSystem` library product (iOS 17+).
-- The app project references it as a **local package** with the relative path `../DesignSystem`. It appears under Package Dependencies in Xcode, and the `DesignSystem` library is linked to the app target.
-- App code uses it with `import DesignSystem`. Components and tokens are `public`.
-- Dependencies point one way: the app depends on the package, and the package never depends on the app.
+## MVVM implementation
 
-## Responsive layouts
+The lead feature follows MVVM:
 
-| Layout | Files that own it |
-|---|---|
-| Compact (one column, full-width inputs) | `Features/Lead/Views/Components/LeadFormLayout.swift` (single-column branch) |
-| Regular (two columns) | `Features/Lead/Views/Components/LeadFormLayout.swift` (two-column branch) |
-| Width measurement | `Features/Lead/Views/DynamicFormView.swift` |
-| Safe area, keyboard handling, pinned Submit | `Features/Lead/Views/LeadFormView.swift` |
-| Breakpoint value | `DesignSystem/.../Tokens/LayoutConstants.swift` |
+- **Model:** `FieldConfig`, `FieldType`, `FieldValidationRule`, `LeadFormValues`, and `LeadSubmission` define the form structure, values, rules, and submitted data.
+- **ViewModel:** `LeadFormViewModel` owns the form state and coordinates value updates, validation, submission, and reset actions. It uses the `FormValidating` abstraction so the validator can be supplied as a dependency.
+- **View:** `LeadFormView` and `DynamicFormView` display the form and forward user interactions to the ViewModel. `FormFieldFactory` selects the appropriate control for each configured field.
 
-How it works:
+The main data flow is:
 
-- `DynamicFormView` measures the available width. At or above `LayoutConstants.twoColumnBreakpoint` (600 pt), `LeadFormLayout` arranges fields in two columns. Below it, it uses one column.
-- Fields marked `span: .full` (Notes, Consent) take the whole row. Other fields pair up, so Full name and Email share a row.
-- **Keyboard:** each text atom reports focus changes. When a field gains focus, `ScrollViewReader` scrolls it into view. The scroll view also dismisses the keyboard interactively, and the phone pad has a Done button.
-- **Submit button:** it is pinned with `safeAreaInset(edge: .bottom)`, so it stays reachable and sits above the keyboard.
-- **Safe area:** content sits inside the safe area by default, and the pinned bar respects it.
+```text
+User interaction
+      ↓
+LeadFormView / DynamicFormView
+      ↓
+LeadFormViewModel updates form values
+      ↓
+LeadFormValidator evaluates config and values
+      ↓
+ViewModel publishes updated errors and state
+      ↓
+SwiftUI updates the displayed form
+```
 
-## Submitted values
+## Local Swift Package integration
 
-After a successful submit, a summary card shows every visible field and its value. It is built from the config, so new fields appear in it automatically. Editing a field hides the card, and **Add another lead** clears the form.
+The reusable design system is defined in `LeadCaptureAppiOS/DesignSystem/Package.swift`.
 
-## Tests
+The Xcode project references it as a local package using the relative path `../DesignSystem`. The app target links the `DesignSystem` library and imports it with:
 
-Unit tests for `LeadFormValidator` cover required fields, email format, the 10-digit phone rule, the notes length limit, and Company name being required only when visible. Run them with **Cmd+U**.
+```swift
+import DesignSystem
+```
 
-## Out of scope
+This keeps reusable design-system components independent of the lead-capture feature.
 
-No backend or API, no authentication, no persistence, no third-party UI or form libraries, and no form controls beyond those in the brief.
+## Responsive layout and keyboard handling
+
+The responsive layout is implemented in:
+
+`LeadCaptureApp/Features/Lead/Views/Components/LeadFormLayout.swift`
+
+The available width is measured by `DynamicFormView`, and the layout switches based on `LayoutConstants.twoColumnBreakpoint`.
+
+- **Compact width:** fields are arranged in one column and inputs use the available width.
+- **Regular width:** fields are arranged in two columns. Full Name and Email appear in the same row. Notes and Consent are configured to span the full row.
+- **Keyboard and focus:** the form uses focus handling and scroll-to-field behavior to keep the focused input visible.
+- **Submit button:** `LeadFormView` places the submit action in a safe-area inset so it remains accessible while the form scrolls.
+- **Safe area:** the screen content and bottom action respect the device's safe area.
+
+## Submission behavior
+
+When the form is valid and submitted, the app displays a summary of the submitted values. The summary is generated from the form configuration and current values. The user can choose **Add another lead** to reset the form.
+
+## Scope
+
+This implementation is limited to the requirements in the assignment. It does not include backend/API integration, authentication, database persistence, third-party UI libraries, or additional form controls.
